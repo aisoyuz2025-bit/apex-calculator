@@ -108,4 +108,10 @@ assert(r.bust===0, '100% wr -> 0% bust');
 assert(Math.abs(r.median-exact)<1e-9 && Math.abs(r.p10-exact)<1e-9 && Math.abs(r.p90-exact)<1e-9, '100% wr projections are exact');
 
 let t=Date.now();A.simulate(1000,20,300,month);console.log('ms for 5000x300',Date.now()-t);
+
+// copy: motivational focus note instead of old small-sample warning
+assert(!html.includes('Мало сделок'), 'old small-sample warning text removed everywhere');
+assert(html.includes('Фокус на качестве, а не на количестве сделок. Полную картину смотри во вкладке «Месяц»'), 'new focus note present');
+assert(/\.sample-note\{[^}]*color:#8FE3C4/.test(html) && !/\.sample-note\{[^}]*#F5D27A/.test(html), 'sample-note styled mint, not yellow');
+assert(html.includes('Прошлые результаты не гарантируют будущих, торговля может привести к потере всего депозита.'), 'risk disclaimer kept');
 if(process.exitCode) console.error('SOME TESTS FAILED'); else console.log('ALL TESTS PASSED');
