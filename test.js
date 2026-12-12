@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
-const src=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const src=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function load(edit){const m={exports:{}};let s=src;if(edit)s=edit(s);vm.runInNewContext(s,{module:m,Math,Float64Array});return m.exports;}
 const A=load();
 
@@ -114,4 +114,12 @@ assert(!html.includes('Мало сделок'), 'old small-sample warning text r
 assert(html.includes('Фокус на качестве, а не на количестве сделок. Полную картину смотри во вкладке «Месяц»'), 'new focus note present');
 assert(/\.sample-note\{[^}]*color:#8FE3C4/.test(html) && !/\.sample-note\{[^}]*#F5D27A/.test(html), 'sample-note styled mint, not yellow');
 assert(html.includes('Прошлые результаты не гарантируют будущих, торговля может привести к потере всего депозита.'), 'risk disclaimer kept');
+
+// promo block
+assert(html.includes('id="promoCode">APEXAI<'), 'promo code APEXAI present');
+assert(html.includes('+60% к депозиту'), 'promo bonus +60% present');
+assert(html.includes('Мин. депозит $50 · Мин. оборот $1,500'), 'promo terms present');
+assert(html.indexOf('id="promo"') > html.indexOf('id="basis"') && html.indexOf('id="promo"') < html.indexOf('<nav class="cta">'), 'promo placed between basis and CTA buttons');
+assert(html.includes('navigator.clipboard.writeText') && html.includes("execCommand('copy')") && html.includes('Скопировано ✓'), 'copy button with clipboard API and fallback');
+assert(!/обратн(ый|ого) отсч|таймер|countdown/i.test(html), 'no countdown/urgency');
 if(process.exitCode) console.error('SOME TESTS FAILED'); else console.log('ALL TESTS PASSED');
