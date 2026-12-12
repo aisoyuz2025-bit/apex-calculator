@@ -122,4 +122,10 @@ assert(html.includes('Мин. депозит $50 · Мин. оборот $1,500'
 assert(html.indexOf('id="promo"') > html.indexOf('id="basis"') && html.indexOf('id="promo"') < html.indexOf('<nav class="cta">'), 'promo placed between basis and CTA buttons');
 assert(html.includes('navigator.clipboard.writeText') && html.includes("execCommand('copy')") && html.includes('Скопировано ✓'), 'copy button with clipboard API and fallback');
 assert(!/обратн(ый|ого) отсч|таймер|countdown/i.test(html), 'no countdown/urgency');
+
+// result card simplified
+for (const t of ['Плохая серия','Хорошая серия','В среднем<','Шанс потерять депозит','id="p10"','id="p50"','id="p90"','id="bust"']) assert(!html.includes(t), 'removed from UI: ' + t);
+assert(!/\$\('(p10|p50|p90|bust)'\)/.test(html), 'no DOM updates to removed elements');
+assert(html.includes('Чистая прибыль') && html.includes('5000 симуляций') && html.includes('Прошлые результаты не гарантируют будущих'), 'median caption, profit line and disclaimer kept');
+{ const rr=A.simulate(100,2,30,A.getPeriod('month')); assert(['p10','median','p90','bust'].every(k=>typeof rr[k]==='number'), 'simulate() still returns p10/median/p90/bust'); }
 if(process.exitCode) console.error('SOME TESTS FAILED'); else console.log('ALL TESTS PASSED');
