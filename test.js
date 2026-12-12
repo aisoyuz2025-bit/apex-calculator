@@ -18,7 +18,26 @@ assert(Math.abs(week.winRate - 56/73)<1e-12, 'week winRate = wins/trades');
 assert(week.turnover===5399.38 && Math.abs(week.profit-1019.70)<1e-9, 'week turnover/profit summed');
 assert(week.minTrade===1 && week.maxTrade===1000 && week.maxProfit===817.88, 'week min/max from both days');
 assert(week.from==='21.11.2026' && week.to==='23.11.2026' && week.days===2, 'week date range and day count');
-assert(month.trades===week.trades && month.wins===week.wins && month.from===week.from, 'month currently equals week (both entries in 30 days)');
+// month = December 2026 snapshot
+assert(month.trades===172 && month.wins===131, 'month = December snapshot 172 trades / 131 wins');
+assert(month.winRate===0.76, 'month winRate override 0.76 (displays 76%)');
+assert(month.turnover===77736 && Math.abs(month.profit-29890.12)<1e-9, 'month turnover/profit from December');
+assert(month.minTrade===100 && month.maxTrade===1200 && month.maxProfit===723.12, 'month min/max/maxProfit');
+assert(month.from==='01.12.2026' && month.to==='12.12.2026' && month.days===12, 'month range 01.12-12.12.2026');
+assert(month.payout===0.92, 'month payout 0.92');
+assert(month.pairs.length===12 && month.pairs[0]==='AUDCHF_otc' && month.topPair==='AUDCHF_otc', 'month pairs list, AUDCHF_otc first');
+assert(day.trades!==172 && week.trades!==245 && week.trades===73, 'December trades NOT dumped into day/week');
+assert(A.dailyIsOlderThanSnapshot()===true, 'daily log older than snapshot -> stale note on day/week');
+// future daily entry after snapshot end is added to month, and becomes the day tab
+const fut=A.DAILY_LOG.concat([{ date:'14.12.2026', trades:10, wins:7, turnover:1000, profit:200, minTrade:50, maxTrade:200, maxProfit:90 }]);
+const mf=A.getPeriod('month', fut);
+assert(mf.trades===182 && mf.wins===138 && mf.to==='14.12.2026' && Math.abs(mf.turnover-78736)<1e-9, 'daily entry after 12.12 added to month snapshot');
+assert(Math.abs(mf.winRate-138/182)<1e-12, 'month winRate recomputed from wins after new daily entries');
+assert(A.getPeriod('day', fut).trades===10 && A.getPeriod('day', fut).from==='14.12.2026', 'new daily entry becomes day tab');
+assert(A.dailyIsOlderThanSnapshot(fut)===false, 'no stale note once a December daily entry exists');
+// window logic of the log still works when snapshot is disabled
+const fb=A.getPeriod('month', undefined, null);
+assert(fb.trades===73 && fb.days===2, 'without snapshot, month falls back to 30-day log sum');
 assert(day.payout===0.92 && week.payout===0.92, 'payout applied to periods');
 
 // duplicate date: later entry replaces earlier
@@ -34,7 +53,7 @@ const extra=[
   { date:'21.11.2026', trades:69, wins:52, turnover:5199.38, profit:836.70, minTrade:1, maxTrade:1000, maxProfit:817.88 },
   { date:'23.11.2026', trades:4, wins:4, turnover:200, profit:183, minTrade:50, maxTrade:50, maxProfit:46 }
 ];
-const w2=A.getPeriod('week', extra), m2=A.getPeriod('month', extra), d2=A.getPeriod('day', extra);
+const w2=A.getPeriod('week', extra), m2=A.getPeriod('month', extra, null), d2=A.getPeriod('day', extra);
 assert(d2.trades===4, 'day still latest with extra log');
 assert(w2.trades===73 && w2.days===2, '15.11 is 8 days before 23.11, excluded from week');
 assert(m2.trades===83 && m2.days===3 && m2.wins===61, '15.11 included in month');
@@ -44,12 +63,12 @@ const old=[
   { date:'23.10.2026', trades:8, wins:4, turnover:80, profit:4, minTrade:1, maxTrade:20, maxProfit:5 },
   { date:'23.11.2026', trades:4, wins:4, turnover:200, profit:183, minTrade:50, maxTrade:50, maxProfit:46 }
 ];
-assert(A.getPeriod('month', old).trades===4 && A.getPeriod('month', old).days===1, '31 days earlier excluded from month');
+assert(A.getPeriod('month', old, null).trades===4 && A.getPeriod('month', old, null).days===1, '31 days earlier excluded from month');
 assert(A.getPeriod('week', old).trades===4, 'old October entry excluded from week');
 assert(A.getPeriod('day', old).trades===4, 'day ignores old October entry');
 
 // empty log
-assert(A.getPeriod('month', [])===null, 'empty log -> null period');
+assert(A.getPeriod('month', [], null)===null, 'empty log -> null period');
 
 for (const name of ['day','week','month']){
   const S=A.getPeriod(name);
