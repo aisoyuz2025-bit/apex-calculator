@@ -16,18 +16,18 @@ assert(day.from==='11.12.2026' && day.to==='11.12.2026' && day.days===1, 'day ra
 assert(week && week.trades===4 && week.from==='11.12.2026', 'week (hidden) = 11.12 only; Nov entries >7 days before');
 assert(week.winRate===1 && week.turnover===1386, 'week winRate/turnover');
 // month = December 2026 snapshot
-assert(month.trades===172 && month.wins===131, 'month = December snapshot 172 trades / 131 wins');
-assert(month.winRate===0.76, 'month winRate override 0.76 (displays 76%)');
-assert(month.turnover===77736 && Math.abs(month.profit-29890.12)<1e-9, 'month turnover/profit from December');
-assert(month.minTrade===100 && month.maxTrade===1200 && month.maxProfit===723.12, 'month min/max/maxProfit');
-assert(month.from==='01.12.2026' && month.to==='12.12.2026' && month.days===12, 'month range 01.12-12.12.2026');
+assert(month.trades===86 && month.wins===69, 'month = December APEX snapshot 86 trades / 69 wins');
+assert(month.winRate===0.80, 'month winRate override 0.80 (displays 80%)');
+assert(month.turnover===10822 && Math.abs(month.profit-3976.24)<1e-9, 'month turnover/profit from December');
+assert(month.minTrade===20 && month.maxTrade===1200 && month.maxProfit===723.12, 'month min/max/maxProfit');
+assert(month.from==='01.12.2026' && month.to==='13.12.2026' && month.days===13, 'month range 01.12-13.12.2026');
 assert(month.payout===0.92, 'month payout 0.92');
 assert(month.pairs.length===12 && month.pairs[0]==='AUDCHF_otc' && month.topPair==='AUDCHF_otc', 'month pairs list, AUDCHF_otc first');
-assert(day.trades===4 && month.trades===172, 'December trades NOT dumped into day');
+assert(day.trades===4 && month.trades===86, 'December trades NOT dumped into day');
 assert(A.dailyIsOlderThanSnapshot()===false, '11.12 is inside December -> no stale note on day');
 assert(A.dailyIsOlderThanSnapshot(A.DAILY_LOG.slice(0,2))===true, 'Nov-only log -> stale note');
 // 11.12 lies inside snapshot 01.12-12.12 -> NOT double counted
-assert(month.trades===172 && month.turnover===77736 && Math.abs(month.profit-29890.12)<1e-9 && month.to==='12.12.2026', '11.12 daily entry not double-counted into month snapshot');
+assert(month.trades===86 && month.turnover===10822 && Math.abs(month.profit-3976.24)<1e-9 && month.to==='13.12.2026', '11.12 daily entry not double-counted into month snapshot');
 assert(A.DAILY_LOG.length===3 && A.DAILY_LOG[2].date==='11.12.2026', 'DAILY_LOG has 3 entries incl. 11.12.2026');
 // UI: two tabs, no week, default day, storage key bumped
 assert(!/data-period="week"/.test(html) && !/Неделя/.test(html.replace(/\/\*[\s\S]*?\*\//g,'')), 'no week tab in UI');
@@ -38,8 +38,8 @@ assert(/grid-template-columns:repeat\(2,1fr\)/.test(html), '2-column tab bar');
 // future daily entry after snapshot end is added to month, and becomes the day tab
 const fut=A.DAILY_LOG.concat([{ date:'14.12.2026', trades:10, wins:7, turnover:1000, profit:200, minTrade:50, maxTrade:200, maxProfit:90 }]);
 const mf=A.getPeriod('month', fut);
-assert(mf.trades===182 && mf.wins===138 && mf.to==='14.12.2026' && Math.abs(mf.turnover-78736)<1e-9, 'daily entry after 12.12 added to month snapshot');
-assert(Math.abs(mf.winRate-138/182)<1e-12, 'month winRate recomputed from wins after new daily entries');
+assert(mf.trades===96 && mf.wins===76 && mf.to==='14.12.2026' && Math.abs(mf.turnover-11822)<1e-9, 'daily entry after 13.12 added to month snapshot');
+assert(Math.abs(mf.winRate-76/96)<1e-12, 'month winRate recomputed from wins after new daily entries');
 assert(A.getPeriod('day', fut).trades===10 && A.getPeriod('day', fut).from==='14.12.2026', 'new daily entry becomes day tab');
 assert(A.dailyIsOlderThanSnapshot(fut)===false, 'no stale note once a December daily entry exists');
 // window logic of the log still works when snapshot is disabled
